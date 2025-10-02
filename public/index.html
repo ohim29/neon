@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEON FUTURES AI v2.7 — Live</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    /* condensed styles (same visuals as демо) */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#000;color:#e0e0ff;font-family:'Exo 2',sans-serif;overflow-x:hidden;min-height:100vh;position:relative}
+    body::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 10% 20%,rgba(185,103,255,.03) 0%,transparent 20%),radial-gradient(circle at 90% 80%,rgba(0,243,255,.03) 0%,transparent 20%);pointer-events:none;z-index:-2}
+    .grid-lines{position:fixed;inset:0;background:linear-gradient(rgba(0,243,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,243,255,.05) 1px,transparent 1px);background-size:40px 40px;z-index:-1;animation:gridMove 20s linear infinite}
+    @keyframes gridMove{0%{transform:translate(0,0)}100%{transform:translate(40px,40px)}}
+    .container{max-width:1400px;margin:0 auto;padding:24px}
+    .header{text-align:center;margin-bottom:24px}
+    .title{font-family:'Orbitron',sans-serif;font-size:3.2rem;font-weight:800;background:linear-gradient(90deg,#00f3ff,#b967ff,#ff2a6d);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 15px rgba(0,243,255,.4);animation:glowPulse 2.5s ease-in-out infinite alternate}
+    .subtitle{font-size:1rem;color:#7a7ab8;margin-top:8px;letter-spacing:1px}
+    @keyframes glowPulse{0%{text-shadow:0 0 10px rgba(0,243,255,.4)}100%{text-shadow:0 0 25px rgba(185,103,255,.8),0 0 35px rgba(255,42,109,.6)}}
+    .nav-buttons{display:flex;justify-content:center;gap:24px;margin-bottom:28px;flex-wrap:wrap}
+    .btn{padding:12px 24px;font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:600;background:transparent;color:#e0e0ff;border:2px solid transparent;border-radius:10px;cursor:pointer;position:relative;overflow:hidden;transition:.3s;letter-spacing:1px}
+    .btn::after{content:'';position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;background:linear-gradient(45deg,#00f3ff,#b967ff,#ff2a6d,#00f3ff);z-index:-1;border-radius:12px;opacity:0;transition:.4s}
+    .btn:hover,.btn.active{color:#000}.btn:hover::after,.btn.active::after{opacity:1}
+    .chart-container{background:rgba(8,8,18,.7);border:1px solid rgba(0,243,255,.25);border-radius:16px;height:450px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;position:relative;overflow:hidden}
+    .chart-placeholder{text-align:center;color:#7a7ab8;font-size:1.2rem}
+    .top-movers{background:rgba(12,12,28,.8);border:1px solid rgba(100,100,200,.2);border-radius:14px;padding:18px;margin-bottom:28px}
+    .movers-header{font-family:'Orbitron',sans-serif;color:#b967ff;margin-bottom:14px;text-align:center;font-size:1.2rem}
+    .tabs{display:flex;gap:12px;margin-bottom:16px;justify-content:center}
+    .tab-btn{padding:8px 16px;font-family:'Orbitron',sans-serif;font-size:.9rem;background:rgba(20,20,40,.6);color:#a0a0d0;border:1px solid rgba(100,100,200,.3);border-radius:8px;cursor:pointer}
+    .tab-btn.active{color:#00f3ff;border-color:#00f3ff;background:rgba(0,50,80,.4)}
+    .coin-scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#00f3ff transparent}
+    .coin-item{min-width:190px;padding:12px;background:rgba(20,20,40,.5);border-radius:10px;cursor:pointer;transition:.2s;flex-shrink:0}
+    .coin-item:hover{background:rgba(0,243,255,.2);border:1px solid rgba(0,243,255,.4);color:#00f3ff}
+    .coin-name{font-weight:bold;margin-bottom:6px}
+    .coin-row{display:flex;justify-content:space-between;font-size:.85rem;margin-top:4px}
+    .coin-label{color:#7a7ab8}
+    .coin-value.positive{color:#00f3ff}.coin-value.negative{color:#ff2a6d}.coin-value.funding{color:#b967ff}
+    .ai-forecast,.oi-block{background:rgba(12,12,28,.85);border:1px solid rgba(0,243,255,.4);border-radius:16px;padding:24px;text-align:center;margin-bottom:32px;position:relative}
+    .auto-controls{position:absolute;top:16px;right:16px;display:flex;gap:6px}
+    .auto-btn{width:36px;height:24px;font-family:'Orbitron',sans-serif;font-size:.7rem;background:rgba(20,20,40,.6);color:#a0a0d0;border:1px solid rgba(100,100,200,.3);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .auto-btn.active{color:#00f3ff;border-color:#00f3ff;background:rgba(0,50,80,.4)}
+    .forecast-title,.oi-title{font-family:'Orbitron',sans-serif;font-size:1.6rem;margin-bottom:16px}
+    .forecast-params{display:flex;justify-content:space-around;flex-wrap:wrap;gap:16px;margin:20px 0}
+    .param-box{min-width:120px}.param-label{display:block;color:#7a7ab8;font-size:.9rem;margin-bottom:6px}
+    .param-value{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:700;color:#e0e0ff}
+    .tools-section h2{font-family:'Orbitron',sans-serif;color:#00f3ff;margin-bottom:16px}
+    .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;margin-bottom:28px}
+    .tool-card{background:rgba(15,15,35,.75);border-radius:14px;padding:20px;border:1px solid rgba(100,100,200,.2);transition:.3s}
+    .tool-card:hover{transform:translateY(-4px);border-color:rgba(0,243,255,.5);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+    .tool-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;margin-bottom:12px;color:#00f3ff}
+    .tool-value.positive{color:#00f3ff}.tool-value.negative{color:#ff2a6d}
+    .volume-ticker{background:rgba(12,12,28,.8);border:1px solid rgba(100,100,200,.2);border-radius:12px;padding:16px;margin-bottom:20px}
+    .volume-title{font-family:'Orbitron',sans-serif;color:#00f3ff;margin-bottom:12px;font-size:1.1rem;text-align:center}
+    .volume-scroll{display:flex;gap:14px;overflow-x:auto;padding:0 8px 8px;scrollbar-width:thin;scrollbar-color:#00f3ff transparent}
+    .volume-item{padding:8px 16px;background:rgba(20,20,40,.5);border-radius:8px;cursor:pointer;white-space:nowrap;transition:.2s;flex-shrink:0;min-width:100px;text-align:center}
+    .volume-item:hover,.volume-item.active{background:rgba(0,243,255,.2);color:#00f3ff;border:1px solid rgba(0,243,255,.4)}
+    @media(max-width:768px){.title{font-size:2.2rem}.nav-buttons{flex-direction:column;align-items:center}.btn{width:90%}.forecast-params{flex-direction:column;align-items:center}.coin-item{min-width:160px}.auto-controls{position:static;justify-content:center;margin-top:12px}}
+  </style>
+</head>
+<body>
+  <div class="grid-lines"></div>
+  <div class="header">
+    <h1 class="title">NEON FUTURES AI</h1>
+    <div class="subtitle">Quantum Intelligence for Derivatives Trading — LIVE</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="btn" data-exchange="binance">BINANCE FUTURES</button>
+    <button class="btn" data-exchange="bybit">BYBIT FUTURES</button>
+    <button class="btn">ВХОД</button>
+  </div>
+
+  <div class="container">
+    <div class="chart-container">
+      <div class="chart-placeholder" id="chartPlaceholder">
+        📈 NEON FUTURES CHART<br>
+        <small id="pairLabel">Real-time BTC/USDT</small>
+      </div>
+    </div>
+
+    <div class="top-movers">
+      <div class="movers-header">📊 ТОП ДВИЖЕНИЯ (BINANCE)</div>
+      <div class="tabs">
+        <div class="tab-btn active" data-tab="gainers">ТОП РОСТ</div>
+        <div class="tab-btn" data-tab="losers">ТОП ПАДЕНИЕ</div>
+      </div>
+      <div class="coin-scroll" id="coinList"></div>
+    </div>
+
+    <div class="ai-forecast" id="aiForecast">
+      <div class="auto-controls">
+        <div class="auto-btn" data-interval="5">5s</div>
+        <div class="auto-btn active" data-interval="10">10s</div>
+        <div class="auto-btn" data-interval="15">15s</div>
+      </div>
+      <div class="forecast-title">AI FORECAST: <span id="tokenTitle">BTC/USDT</span></div>
+      <div class="forecast-params" id="forecastParams"></div>
+      <div class="forecast-confidence" id="forecastMeta">Confidence: 80% | Horizon: 4h</div>
+    </div>
+
+    <div class="tools-section">
+      <h2>🛠️ AI MARKET INTELLIGENCE</h2>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </div>
+
+    <div class="oi-block">
+      <div class="oi-title">📊 OPEN INTEREST (Live)</div>
+      <div style="color:#7a7ab8; font-style:italic; margin-top:20px;" id="oiInfo">Загрузка открытого интереса...</div>
+    </div>
+
+    <div class="volume-ticker">
+      <div class="volume-title">🔥 ТОП 5 ПО ОБЪЁМУ (24H)</div>
+      <div class="volume-scroll" id="volumeList"></div>
+    </div>
+  </div>
+
+  <script>
+    const USE_LIVE = true;
+    const volumeTokens = ['BTCUSDT','ETHUSDT','SOLUSDT','DOGEUSDT','AVAXUSDT'];
+    let currentToken = 'BTCUSDT';
+    let currentExchange = 'binance';
+    let currentTab = 'gainers';
+    let autoInterval = 10;
+    let autoTimer = null;
+
+    const forecastDefaults = { entry:'—', tp:'—', sl:'—', confidence:'—', liqZone:'—', liqAmount:'—', funding:'—', sentiment:'—', price:'—' };
+
+    async function getJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error(await r.text()); return r.json(); }
+
+    async function fetchBinance(symbol){
+      const [ticker, price, funding, oi] = await Promise.all([
+        getJSON(`/api/binance/ticker?symbol=${symbol}`),
+        getJSON(`/api/binance/price?symbol=${symbol}`),
+        getJSON(`/api/binance/funding?symbol=${symbol}`),
+        getJSON(`/api/binance/openInterest?symbol=${symbol}`)
+      ]);
+      return {ticker, price, funding, oi};
+    }
+    async function fetchBybit(symbol){
+      const [tickers, funding] = await Promise.all([
+        getJSON(`/api/bybit/tickers?category=linear&symbol=${symbol}`),
+        getJSON(`/api/bybit/funding?category=linear&symbol=${symbol}`)
+      ]);
+      return {tickers, funding};
+    }
+
+    function renderForecastBox(data){
+      const el = document.getElementById('forecastParams');
+      const price = data.price ?? '—';
+      const funding = data.funding ?? '—';
+      const liqZone = data.liqZone ?? '—';
+      const liqAmount = data.liqAmount ?? '—';
+      el.innerHTML = `
+        <div class="param-box"><span class="param-label">ENTRY</span><div class="param-value">${price}</div></div>
+        <div class="param-box"><span class="param-label">TAKE PROFIT</span><div class="param-value">—</div></div>
+        <div class="param-box"><span class="param-label">STOP LOSS</span><div class="param-value">—</div></div>`;
+      document.getElementById('toolsGrid').innerHTML = `
+        <div class="tool-card"><div class="tool-title">Funding Rate</div><div class="tool-value ${parseFloat((funding||'0').replace('%',''))>0.05?'negative':'positive'}">${funding}</div></div>
+        <div class="tool-card"><div class="tool-title">Liquidation Zone</div><div class="tool-value negative">${liqZone} : ${liqAmount}</div></div>
+        <div class="tool-card"><div class="tool-title">Price</div><div class="tool-value positive">${price}</div></div>
+        <div class="tool-card"><div class="tool-title">Sentiment AI</div><div class="tool-value positive">Coming soon</div></div>`;
+    }
+    function usdtPairToPretty(sym){ return sym.replace('USDT','/USDT'); }
+
+    async function updateDashboard(symbol){
+      currentToken = symbol;
+      document.getElementById('tokenTitle').textContent = usdtPairToPretty(symbol);
+      document.getElementById('pairLabel').textContent = `Real-time ${usdtPairToPretty(symbol)}`;
+      try{
+        if(!USE_LIVE) throw new Error('demo');
+        if(currentExchange==='binance'){
+          const {ticker, price, funding, oi} = await fetchBinance(symbol);
+          const fundingPct = (parseFloat(funding.lastFundingRate)*100).toFixed(4)+'%';
+          const priceStr = '$'+parseFloat(price.price).toLocaleString();
+          document.getElementById('oiInfo').textContent = `Open Interest: ${parseFloat(oi.openInterest).toLocaleString()} ${symbol.replace('USDT','')}`;
+          renderForecastBox({ price: priceStr, funding: fundingPct, liqZone:'—', liqAmount:'—' });
+        } else {
+          const {tickers, funding} = await fetchBybit(symbol);
+          const t = tickers?.result?.list?.[0];
+          const priceStr = t ? ('$'+parseFloat(t.lastPrice).toLocaleString()) : '—';
+          let fundingPct = '—';
+          const fr = funding?.result?.list?.[0]?.fundingRate;
+          if (fr !== undefined) fundingPct = (parseFloat(fr)*100).toFixed(4)+'%';
+          document.getElementById('oiInfo').textContent = `Open Interest: —`;
+          renderForecastBox({ price: priceStr, funding: fundingPct, liqZone:'—', liqAmount:'—' });
+        }
+      } catch(e){
+        document.getElementById('oiInfo').textContent = `Open Interest: недоступно`;
+        renderForecastBox(forecastDefaults);
+      }
+      document.querySelectorAll('.volume-item, .coin-item').forEach(el => el.classList.toggle('active', el.dataset.token === symbol));
+    }
+
+    async function buildTopMovers(){
+      const list = document.getElementById('coinList');
+      list.innerHTML = 'Загрузка...';
+      try{
+        if(currentExchange==='binance'){
+          const symbols = ['BTCUSDT','ETHUSDT','SOLUSDT','AVAXUSDT','DOGEUSDT','BNBUSDT','ADAUSDT','XRPUSDT','LTCUSDT','MATICUSDT'];
+          const data = await Promise.all(symbols.map(s => getJSON(`/api/binance/ticker?symbol=${s}`)));
+          const sorted = data.sort((a,b)=>parseFloat(b.priceChangePercent)-parseFloat(a.priceChangePercent));
+          const gainers = sorted.slice(0,7);
+          const losers = data.sort((a,b)=>parseFloat(a.priceChangePercent)-parseFloat(b.priceChangePercent)).slice(0,7);
+          const view = currentTab==='gainers'?gainers:losers;
+          list.innerHTML = view.map(item=>{
+            const change = parseFloat(item.priceChangePercent);
+            return `<div class="coin-item ${item.symbol===currentToken?'active':''}" data-token="${item.symbol}">
+              <div class="coin-name">${usdtPairToPretty(item.symbol)}</div>
+              <div class="coin-row"><span class="coin-label">Price</span><span class="coin-value">$${parseFloat(item.lastPrice).toLocaleString()}</span></div>
+              <div class="coin-row"><span class="coin-label">%</span><span class="coin-value ${change>=0?'positive':'negative'}">${change.toFixed(2)}%</span></div>
+              <div class="coin-row"><span class="coin-label">Funding</span><span class="coin-value funding">—</span></div>
+            </div>`;
+          }).join('');
+        } else {
+          const q = await getJSON(`/api/bybit/tickers?category=linear`);
+          const arr = q?.result?.list || [];
+          const withChange = arr.map(x=>({...x, chg: parseFloat(x.price24hPcnt||'0')}));
+          const gainers = [...withChange].sort((a,b)=>b.chg-a.chg).slice(0,7);
+          const losers = [...withChange].sort((a,b)=>a.chg-b.chg).slice(0,7);
+          const view = currentTab==='gainers'?gainers:losers;
+          list.innerHTML = view.map(item=>{
+            const change = item.chg*100;
+            return `<div class="coin-item ${item.symbol===currentToken?'active':''}" data-token="${item.symbol}">
+              <div class="coin-name">${usdtPairToPretty(item.symbol)}</div>
+              <div class="coin-row"><span class="coin-label">Price</span><span class="coin-value">$${parseFloat(item.lastPrice).toLocaleString()}</span></div>
+              <div class="coin-row"><span class="coin-label">%</span><span class="coin-value ${change>=0?'positive':'negative'}">${change.toFixed(2)}%</span></div>
+              <div class="coin-row"><span class="coin-label">Funding</span><span class="coin-value funding">—</span></div>
+            </div>`;
+          }).join('');
+        }
+        document.querySelectorAll('.coin-item').forEach(el => el.addEventListener('click', () => updateDashboard(el.dataset.token)));
+      } catch(e){
+        list.innerHTML = '<span style="color:#ff2a6d">Не удалось получить топ-движения</span>';
+      }
+    }
+
+    function renderVolumeTicker(){
+      const el = document.getElementById('volumeList');
+      el.innerHTML = volumeTokens.map(t=>`<div class="volume-item ${t===currentToken?'active':''}" data-token="${t}">${usdtPairToPretty(t)}</div>`).join('');
+      document.querySelectorAll('.volume-item').forEach(el => el.addEventListener('click', () => updateDashboard(el.dataset.token)));
+    }
+
+    function resetAutoUpdate(){
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(()=>{
+        const next = volumeTokens[Math.floor(Math.random()*volumeTokens.length)];
+        updateDashboard(next);
+      }, autoInterval*1000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderVolumeTicker();
+      buildTopMovers();
+      updateDashboard(currentToken);
+      resetAutoUpdate();
+
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+          tab.classList.add('active');
+          currentTab = tab.dataset.tab;
+          buildTopMovers();
+        });
+      });
+
+      document.querySelectorAll('.btn[data-exchange]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.btn[data-exchange]').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          currentExchange = btn.dataset.exchange;
+          document.querySelector('.movers-header').textContent = `📊 ТОП ДВИЖЕНИЯ (${btn.textContent})`;
+          buildTopMovers();
+          updateDashboard(currentToken);
+        });
+      });
+
+      document.querySelectorAll('.auto-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.auto-btn').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          autoInterval = parseInt(btn.dataset.interval, 10);
+          resetAutoUpdate();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
